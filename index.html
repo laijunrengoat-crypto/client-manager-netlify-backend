@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>短视频代运营客户管理</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #dfe3e8;
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --soft-blue: #eaf1ff;
+      --soft-green: #e9f7ef;
+      --soft-amber: #fff4db;
+      --soft-gray: #eef1f4;
+      --radius: 8px;
+      --shadow: 0 10px 30px rgba(31, 41, 55, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .cloud-panel {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 14px;
+    }
+
+    .cloud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cloud-header h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .cloud-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 28px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: var(--soft-gray);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--muted);
+    }
+
+    .cloud-status.online {
+      background: var(--soft-green);
+      color: var(--success);
+    }
+
+    .cloud-status.online .status-dot {
+      background: var(--success);
+    }
+
+    .cloud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cloud-help {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .form-panel {
+      position: sticky;
+      top: 16px;
+      padding: 18px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 11px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      min-height: 40px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-strong);
+    }
+
+    .btn-ghost {
+      border-color: var(--line);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #f0c7c7;
+      background: #fff7f7;
+    }
+
+    .list-panel {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) 150px 150px;
+      gap: 10px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfd;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--muted);
+      background: #fbfcfd;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .client-name {
+      font-weight: 750;
+    }
+
+    .price {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .status-未拍摄 {
+      background: var(--soft-gray);
+      color: #4b5563;
+    }
+
+    .status-已拍摄 {
+      background: var(--soft-blue);
+      color: #1d4ed8;
+    }
+
+    .status-剪辑中 {
+      background: var(--soft-amber);
+      color: var(--warning);
+    }
+
+    .status-已交付 {
+      background: var(--soft-green);
+      color: var(--success);
+    }
+
+    .paid {
+      background: var(--soft-green);
+      color: var(--success);
+    }
+
+    .unpaid {
+      background: #fff0f0;
+      color: var(--danger);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .row-actions .btn {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 280px;
+      padding: 30px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty h3 {
+      margin: 0 0 6px;
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    .empty p {
+      margin: 0 0 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .form-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .topbar {
+        display: block;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .cloud-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>短视频代运营客户管理</h1>
+        <p class="subtitle" id="storageSubtitle">本地保存客户、拍摄、交付和付款信息。</p>
+      </div>
+    </header>
+
+    <section class="panel cloud-panel" aria-label="Netlify 后台状态">
+      <div class="cloud-header">
+        <h2>Netlify 云端后台</h2>
+        <span class="cloud-status" id="cloudStatus"><span class="status-dot"></span>连接中</span>
+      </div>
+      <div class="cloud-actions">
+        <button class="btn btn-primary" type="button" id="refreshCloudBtn">刷新云端数据</button>
+        <button class="btn btn-ghost" type="button" id="migrateCloudBtn">同步本地数据</button>
+      </div>
+      <p class="cloud-help" id="cloudHelp">部署到 Netlify 后，客户数据会保存在 Netlify 后台；本地打开时会自动退回浏览器本地保存。</p>
+    </section>
+
+    <section class="summary" aria-label="客户统计">
+      <div class="metric">
+        <span>客户总数</span>
+        <strong id="totalClients">0</strong>
+      </div>
+      <div class="metric">
+        <span>待交付</span>
+        <strong id="pendingDelivery">0</strong>
+      </div>
+      <div class="metric">
+        <span>未付款</span>
+        <strong id="unpaidClients">0</strong>
+      </div>
+      <div class="metric">
+        <span>拍摄次数</span>
+        <strong id="totalShoots">0</strong>
+      </div>
+      <div class="metric">
+        <span>视频条数</span>
+        <strong id="totalVideos">0</strong>
+      </div>
+      <div class="metric">
+        <span>套餐总额</span>
+        <strong id="totalRevenue">¥0</strong>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <form class="panel form-panel" id="clientForm">
+        <div class="panel-title">
+          <h2 id="formTitle">新增客户</h2>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            客户名称
+            <input id="clientName" type="text" autocomplete="off" maxlength="40" placeholder="例如：星河餐饮" required>
+          </label>
+
+          <label>
+            套餐价格
+            <input id="packagePrice" type="number" min="0" step="1" inputmode="numeric" placeholder="例如：6800" required>
+          </label>
+
+          <label>
+            拍摄日期
+            <input id="shootDate" type="date" required>
+          </label>
+
+          <label>
+            拍摄次数
+            <input id="shootCount" type="number" min="0" step="1" inputmode="numeric" placeholder="例如：2" required>
+          </label>
+
+          <label>
+            视频条数
+            <input id="videoCount" type="number" min="0" step="1" inputmode="numeric" placeholder="例如：12" required>
+          </label>
+
+          <label>
+            交付状态
+            <select id="deliveryStatus" required>
+              <option value="未拍摄">未拍摄</option>
+              <option value="已拍摄">已拍摄</option>
+              <option value="剪辑中">剪辑中</option>
+              <option value="已交付">已交付</option>
+            </select>
+          </label>
+
+          <label class="checkbox-row">
+            <input id="isPaid" type="checkbox">
+            <span>已付款</span>
+          </label>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" id="submitBtn">保存客户</button>
+            <button class="btn btn-ghost hidden" type="button" id="cancelEditBtn">取消编辑</button>
+          </div>
+        </div>
+      </form>
+
+      <section class="panel list-panel" aria-label="客户列表">
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="搜索客户名称">
+          <select id="statusFilter" aria-label="按交付状态筛选">
+            <option value="全部">全部状态</option>
+            <option value="未拍摄">未拍摄</option>
+            <option value="已拍摄">已拍摄</option>
+            <option value="剪辑中">剪辑中</option>
+            <option value="已交付">已交付</option>
+          </select>
+          <select id="paidFilter" aria-label="按付款状态筛选">
+            <option value="全部">全部付款</option>
+            <option value="已付款">已付款</option>
+            <option value="未付款">未付款</option>
+          </select>
+        </div>
+
+        <div id="emptyState" class="empty hidden">
+          <div>
+            <h3>还没有客户记录</h3>
+            <p>添加第一位客户后，就可以在这里跟进交付和付款。</p>
+            <button class="btn btn-primary" type="button" id="emptyAddBtn">新增客户</button>
+          </div>
+        </div>
+
+        <div id="tableWrap" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>客户名称</th>
+                <th>套餐价格</th>
+                <th>拍摄日期</th>
+                <th>拍摄次数</th>
+                <th>视频条数</th>
+                <th>交付状态</th>
+                <th>付款状态</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="clientRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "shortVideoClientManager.clients.v1";
+    const API_URL = "/api/clients";
+    const statuses = ["未拍摄", "已拍摄", "剪辑中", "已交付"];
+
+    const elements = {
+      storageSubtitle: document.getElementById("storageSubtitle"),
+      refreshCloudBtn: document.getElementById("refreshCloudBtn"),
+      migrateCloudBtn: document.getElementById("migrateCloudBtn"),
+      cloudStatus: document.getElementById("cloudStatus"),
+      cloudHelp: document.getElementById("cloudHelp"),
+      form: document.getElementById("clientForm"),
+      formTitle: document.getElementById("formTitle"),
+      submitBtn: document.getElementById("submitBtn"),
+      cancelEditBtn: document.getElementById("cancelEditBtn"),
+      clientName: document.getElementById("clientName"),
+      packagePrice: document.getElementById("packagePrice"),
+      shootDate: document.getElementById("shootDate"),
+      shootCount: document.getElementById("shootCount"),
+      videoCount: document.getElementById("videoCount"),
+      deliveryStatus: document.getElementById("deliveryStatus"),
+      isPaid: document.getElementById("isPaid"),
+      searchInput: document.getElementById("searchInput"),
+      statusFilter: document.getElementById("statusFilter"),
+      paidFilter: document.getElementById("paidFilter"),
+      rows: document.getElementById("clientRows"),
+      emptyState: document.getElementById("emptyState"),
+      tableWrap: document.getElementById("tableWrap"),
+      emptyAddBtn: document.getElementById("emptyAddBtn"),
+      totalClients: document.getElementById("totalClients"),
+      pendingDelivery: document.getElementById("pendingDelivery"),
+      unpaidClients: document.getElementById("unpaidClients"),
+      totalShoots: document.getElementById("totalShoots"),
+      totalVideos: document.getElementById("totalVideos"),
+      totalRevenue: document.getElementById("totalRevenue")
+    };
+
+    let clients = [];
+    let editingId = null;
+    let isCloudMode = false;
+
+    function loadLocalClients() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(stored) ? stored : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveLocalClients() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+    }
+
+    function setCloudStatus(mode, message) {
+      const isOnline = mode === "online";
+      elements.cloudStatus.classList.toggle("online", isOnline);
+      elements.cloudStatus.innerHTML = `<span class="status-dot"></span>${isOnline ? "云端模式" : "本地模式"}`;
+      elements.storageSubtitle.textContent = isOnline
+        ? "云端保存客户、拍摄、交付和付款信息。"
+        : "本地保存客户、拍摄、交付和付款信息。";
+      elements.cloudHelp.textContent = message;
+    }
+
+    async function requestCloud(options = {}) {
+      const response = await fetch(API_URL, {
+        headers: { "Content-Type": "application/json" },
+        ...options
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(text || `请求失败：${response.status}`);
+      }
+
+      return response.json();
+    }
+
+    async function loadCloudClients() {
+      const data = await requestCloud();
+      clients = Array.isArray(data.clients) ? data.clients : [];
+    }
+
+    async function connectCloud() {
+      try {
+        await loadCloudClients();
+        isCloudMode = true;
+        setCloudStatus("online", "已连接 Netlify 后台。当前数据会保存在云端，多台设备打开同一个网址可同步查看。");
+        render();
+      } catch (error) {
+        isCloudMode = false;
+        clients = loadLocalClients();
+        setCloudStatus("local", "当前没有连接到 Netlify 后台。本地预览会使用浏览器本地保存；部署后会自动切换云端。");
+        render();
+      }
+    }
+
+    async function saveClientRecord(record) {
+      if (!isCloudMode) {
+        saveLocalClients();
+        return;
+      }
+
+      await requestCloud({
+        method: "POST",
+        body: JSON.stringify({ client: record })
+      });
+    }
+
+    async function deleteClientRecord(id) {
+      if (!isCloudMode) {
+        saveLocalClients();
+        return;
+      }
+
+      await requestCloud({
+        method: "DELETE",
+        body: JSON.stringify({ id })
+      });
+    }
+
+    function createId() {
+      return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat("zh-CN", {
+        style: "currency",
+        currency: "CNY",
+        maximumFractionDigits: 0
+      }).format(Number(value) || 0);
+    }
+
+    function formatDate(value) {
+      if (!value) return "-";
+      const [year, month, day] = value.split("-");
+      return `${year}/${month}/${day}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function getFilteredClients() {
+      const keyword = elements.searchInput.value.trim().toLowerCase();
+      const status = elements.statusFilter.value;
+      const paid = elements.paidFilter.value;
+
+      return clients.filter((client) => {
+        const matchesKeyword = client.name.toLowerCase().includes(keyword);
+        const matchesStatus = status === "全部" || client.status === status;
+        const matchesPaid =
+          paid === "全部" ||
+          (paid === "已付款" && client.paid) ||
+          (paid === "未付款" && !client.paid);
+
+        return matchesKeyword && matchesStatus && matchesPaid;
+      });
+    }
+
+    function updateSummary() {
+      const totalRevenue = clients.reduce((sum, client) => sum + Number(client.price || 0), 0);
+      const totalShoots = clients.reduce((sum, client) => sum + Number(client.shootCount || 0), 0);
+      const totalVideos = clients.reduce((sum, client) => sum + Number(client.videoCount || 0), 0);
+      elements.totalClients.textContent = clients.length;
+      elements.pendingDelivery.textContent = clients.filter((client) => client.status !== "已交付").length;
+      elements.unpaidClients.textContent = clients.filter((client) => !client.paid).length;
+      elements.totalShoots.textContent = totalShoots;
+      elements.totalVideos.textContent = totalVideos;
+      elements.totalRevenue.textContent = formatCurrency(totalRevenue);
+    }
+
+    function render() {
+      updateSummary();
+      const visibleClients = getFilteredClients();
+      const hasAnyClients = clients.length > 0;
+      const hasVisibleClients = visibleClients.length > 0;
+
+      elements.emptyState.classList.toggle("hidden", hasVisibleClients);
+      elements.tableWrap.classList.toggle("hidden", !hasVisibleClients);
+
+      if (!hasAnyClients) {
+        elements.emptyState.querySelector("h3").textContent = "还没有客户记录";
+        elements.emptyState.querySelector("p").textContent = "添加第一位客户后，就可以在这里跟进交付和付款。";
+      } else if (!hasVisibleClients) {
+        elements.emptyState.querySelector("h3").textContent = "没有匹配的客户";
+        elements.emptyState.querySelector("p").textContent = "调整搜索或筛选条件后再查看。";
+      }
+
+      elements.rows.innerHTML = visibleClients.map((client) => `
+        <tr>
+          <td class="client-name">${escapeHtml(client.name)}</td>
+          <td class="price">${formatCurrency(client.price)}</td>
+          <td>${formatDate(client.date)}</td>
+          <td>${Number(client.shootCount || 0)}</td>
+          <td>${Number(client.videoCount || 0)}</td>
+          <td><span class="tag status-${client.status}">${client.status}</span></td>
+          <td><span class="tag ${client.paid ? "paid" : "unpaid"}">${client.paid ? "已付款" : "未付款"}</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="btn btn-ghost" type="button" data-action="edit" data-id="${client.id}">编辑</button>
+              <button class="btn btn-danger" type="button" data-action="delete" data-id="${client.id}">删除</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function resetForm() {
+      editingId = null;
+      elements.form.reset();
+      elements.deliveryStatus.value = "未拍摄";
+      elements.formTitle.textContent = "新增客户";
+      elements.submitBtn.textContent = "保存客户";
+      elements.cancelEditBtn.classList.add("hidden");
+      elements.clientName.focus();
+    }
+
+    function fillForm(client) {
+      editingId = client.id;
+      elements.clientName.value = client.name;
+      elements.packagePrice.value = client.price;
+      elements.shootDate.value = client.date;
+      elements.shootCount.value = Number(client.shootCount || 0);
+      elements.videoCount.value = Number(client.videoCount || 0);
+      elements.deliveryStatus.value = statuses.includes(client.status) ? client.status : "未拍摄";
+      elements.isPaid.checked = Boolean(client.paid);
+      elements.formTitle.textContent = "编辑客户";
+      elements.submitBtn.textContent = "更新客户";
+      elements.cancelEditBtn.classList.remove("hidden");
+      elements.clientName.focus();
+    }
+
+    elements.form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const formData = {
+        name: elements.clientName.value.trim(),
+        price: Number(elements.packagePrice.value),
+        date: elements.shootDate.value,
+        shootCount: Number(elements.shootCount.value),
+        videoCount: Number(elements.videoCount.value),
+        status: elements.deliveryStatus.value,
+        paid: elements.isPaid.checked
+      };
+
+      if (
+        !formData.name ||
+        Number.isNaN(formData.price) ||
+        Number.isNaN(formData.shootCount) ||
+        Number.isNaN(formData.videoCount) ||
+        formData.price < 0 ||
+        formData.shootCount < 0 ||
+        formData.videoCount < 0 ||
+        !formData.date
+      ) {
+        alert("请完整填写客户名称、套餐价格、拍摄日期、拍摄次数和视频条数。");
+        return;
+      }
+
+      let savedRecord;
+      if (editingId) {
+        savedRecord = { ...clients.find((client) => client.id === editingId), ...formData, id: editingId };
+        clients = clients.map((client) => client.id === editingId ? savedRecord : client);
+      } else {
+        savedRecord = { id: createId(), ...formData };
+        clients.unshift(savedRecord);
+      }
+
+      try {
+        await saveClientRecord(savedRecord);
+        resetForm();
+        render();
+      } catch (error) {
+        alert(`保存失败：${error.message || "请检查 Netlify 后台连接。"}`);
+        if (isCloudMode) await loadCloudClients().catch(() => {});
+        render();
+      }
+    });
+
+    elements.rows.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+
+      const client = clients.find((item) => item.id === button.dataset.id);
+      if (!client) return;
+
+      if (button.dataset.action === "edit") {
+        fillForm(client);
+      }
+
+      if (button.dataset.action === "delete") {
+        const confirmed = confirm(`确认删除“${client.name}”吗？`);
+        if (!confirmed) return;
+
+        try {
+          clients = clients.filter((item) => item.id !== client.id);
+          if (editingId === client.id) resetForm();
+          await deleteClientRecord(client.id);
+          render();
+        } catch (error) {
+          alert(`删除失败：${error.message || "请检查 Netlify 后台连接。"}`);
+          if (isCloudMode) await loadCloudClients().catch(() => {});
+          render();
+        }
+      }
+    });
+
+    elements.cancelEditBtn.addEventListener("click", resetForm);
+    elements.emptyAddBtn.addEventListener("click", resetForm);
+    elements.refreshCloudBtn.addEventListener("click", async () => {
+      if (!isCloudMode) {
+        await connectCloud();
+        return;
+      }
+
+      try {
+        await loadCloudClients();
+        render();
+      } catch (error) {
+        alert(`刷新失败：${error.message || "请检查 Netlify 后台连接。"}`);
+      }
+    });
+    elements.migrateCloudBtn.addEventListener("click", async () => {
+      const localClients = loadLocalClients();
+      if (!localClients.length) {
+        alert("当前浏览器没有可同步的本地客户数据。");
+        return;
+      }
+
+      if (!isCloudMode) {
+        alert("当前还没有连接到 Netlify 后台。请先把这个版本部署到 Netlify，再同步本地数据。");
+        return;
+      }
+
+      const confirmed = confirm(`确认把当前浏览器里的 ${localClients.length} 条本地客户数据同步到云端吗？`);
+      if (!confirmed) return;
+
+      try {
+        await requestCloud({
+          method: "PUT",
+          body: JSON.stringify({ clients: localClients })
+        });
+        await loadCloudClients();
+        render();
+        alert("本地数据已同步到云端。");
+      } catch (error) {
+        alert(`同步失败：${error.message || "请检查 Netlify 后台连接。"}`);
+      }
+    });
+    elements.searchInput.addEventListener("input", render);
+    elements.statusFilter.addEventListener("change", render);
+    elements.paidFilter.addEventListener("change", render);
+
+    async function init() {
+      clients = loadLocalClients();
+      render();
+      await connectCloud();
+    }
+
+    init();
+  </script>
+</body>
+</html>
