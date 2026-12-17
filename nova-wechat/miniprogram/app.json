@@ -1,0 +1,42 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/clients/index",
+    "pages/finance/index",
+    "pages/work/index",
+    "pages/edit/index",
+    "pages/settings/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "NOVA 经营台",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4f5f7",
+    "enablePullDownRefresh": true
+  },
+  "tabBar": {
+    "color": "#7a7f87",
+    "selectedColor": "#111827",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "总览"
+      },
+      {
+        "pagePath": "pages/clients/index",
+        "text": "客户"
+      },
+      {
+        "pagePath": "pages/finance/index",
+        "text": "收支"
+      },
+      {
+        "pagePath": "pages/work/index",
+        "text": "协作"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

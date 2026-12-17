@@ -1,0 +1,8 @@
+<view class="page"><view class="title">工作区设置</view><view class="subtitle">当前：{{mode === 'local' ? '本机试用' : '微信云端'}}</view>
+ <view class="banner">本机试用仅存于当前微信设备。清理缓存或更换设备可能丢失，请及时导出。团队协作需连接并配置云端。</view>
+ <view wx:if="{{error}}" class="error">{{error}}</view>
+ <view class="card"><view class="name">连接微信云端</view><view class="help">需要真实小程序AppID、已部署的novaApi及数据库权限配置。环境ID不是AppSecret。</view><input class="input space" value="{{environment}}" bindinput="env" placeholder="微信云开发环境ID"/><view class="actions"><button class="small" bindtap="cloud">连接云端</button><button class="small secondary" bindtap="local">本机试用</button></view></view>
+ <view class="card"><view class="name">微信身份与任务权限</view><view class="help">管理员在后台配置首个账号；合作人由管理员绑定人员档案后查看自己的任务。</view><view class="actions"><button class="small secondary" bindtap="identity">查看当前身份</button><button wx:if="{{identity}}" class="small outline" bindtap="copy">复制身份标识</button></view><view class="footnote">{{identity}}</view></view>
+ <view class="card"><view class="name">导出记录备份</view><view class="help">导出包含业务与收支信息，请保存到你认可的位置。第一版不自动读取银行、微信账单或客户账号。</view><button class="secondary space" bindtap="backup" loading="{{exporting}}" disabled="{{exporting}}">导出备份文件</button></view>
+ <view class="footnote">版本 0.1 · 抖音自动发布尚未连接；发布排期不代表已发帖。账本未录齐时，不将收支差额称为净利润。</view>
+</view>

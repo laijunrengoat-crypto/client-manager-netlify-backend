@@ -1,0 +1,11 @@
+<view class="page"><view class="row"><view class="title">协作与交付</view><button wx:if="{{role === 'owner'}}" class="small" bindtap="add">新增</button></view>
+ <view class="subtitle">负责人、截止时间和作品放在一起</view><view wx:if="{{error}}" class="error">{{error}}</view>
+ <view class="tabs"><block wx:for="{{tabs}}" wx:key="key"><button wx:if="{{role === 'owner' || item.key === 'tasks'}}" class="{{tab === item.key ? 'small' : 'small secondary'}}" data-key="{{item.key}}" bindtap="tab">{{item.label}}</button></block></view>
+ <view wx:if="{{tab === 'publishing'}}" class="banner">抖音自动发布尚未接入。这里记录客户账号、审片和排期；“已人工发布”需人工核实。</view>
+ <view wx:if="{{!shown.length &amp;&amp; !error}}" class="empty">暂无记录</view>
+ <view wx:for="{{shown}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="edit">
+ <view class="row"><view class="name">{{item.title || item.name}}</view><text wx:if="{{item.statusLabel}}" class="badge">{{item.statusLabel}}</text></view>
+ <view wx:if="{{tab === 'tasks'}}"><view class="muted">{{item.clientName}} · {{item.personName}} · {{item.typeLabel}}</view><view class="{{item.overdue ? 'danger' : 'muted'}}">截止 {{item.dueDate || '待设置'}}</view></view>
+ <view wx:if="{{tab === 'people'}}"><view class="muted">{{item.role}} {{item.contact}}</view><view class="muted">{{item.openid ? '已填微信身份标识，授权需云端生效' : '人员档案，尚未绑定微信身份'}}</view></view>
+ <view wx:if="{{tab === 'publishing'}}"><view class="muted">{{item.clientName}} · {{item.accountLabel}}</view><view class="muted">计划 {{item.plannedDate || '待设置'}}</view></view>
+ </view></view>

@@ -1,0 +1,17 @@
+<view class="page"><view class="row"><view class="title">收支与待结款</view><button wx:if="{{role === 'owner'}}" class="small" bindtap="add">记一笔</button></view>
+ <view class="subtitle">实际发生的钱与未来收付款分开</view><view wx:if="{{error}}" class="error">{{error}}</view>
+ <view wx:if="{{role !== 'owner' &amp;&amp; !error}}" class="empty">此账号没有财务查看权限</view>
+ <block wx:if="{{role === 'owner'}}">
+ <picker mode="selector" range="{{['人民币 CNY','马币 MYR']}}" bindchange="currency"><view class="select">当前币种：{{currency}} · 点击切换</view></picker>
+ <view class="tabs"><button wx:for="{{tabs}}" wx:key="key" class="{{tab === item.key ? 'small' : 'small secondary'}}" data-key="{{item.key}}" bindtap="tab">{{item.label}}</button></view>
+ <view wx:if="{{!shown.length}}" class="empty">暂无记录，未知金额可以先不记</view>
+ <view wx:for="{{shown}}" wx:key="_id" class="card">
+ <view class="row"><view class="name">{{item.title}}</view><text class="{{item.voided ? 'muted' : 'name'}}">{{item.amountText}}</text></view>
+ <view class="muted">{{item.clientName || '公共 / 未关联客户'}} · {{item.date}}</view>
+ <view wx:if="{{item.kind === 'receivable' || item.kind === 'payable'}}" class="muted">未结余额 {{item.currency}} {{item.remainingText}} · 日期为约定到期日</view>
+ <view wx:if="{{item.voided}}" class="danger">已作废，不参与汇总</view>
+ <view class="actions" wx:if="{{!item.voided}}">
+ <button wx:if="{{(item.kind === 'receivable' || item.kind === 'payable') &amp;&amp; item.remainingCents}}" class="small secondary" data-id="{{item._id}}" bindtap="settle">登记实际收付</button>
+ <button class="small outline" data-id="{{item._id}}" bindtap="voidRow">作废纠错</button></view>
+ </view><view class="footnote">待收待付须是已确认的款项。实际收付可分次关联；不自动读取银行或微信账单。</view>
+ </block></view>

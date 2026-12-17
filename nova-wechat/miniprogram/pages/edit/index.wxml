@@ -1,0 +1,14 @@
+<view class="page"><view class="title">记录与更新</view><view class="subtitle">{{mode === 'local' ? '本机试用：仅保存在此设备' : '云端工作区'}}</view>
+ <view wx:if="{{entity === 'publishing'}}" class="banner">此处只管理排期与人工发布记录，不会自动向抖音发帖。</view>
+ <view wx:if="{{entity === 'finance'}}" class="banner">实际收支填写发生日；待收待付填写约定到期日。金额与币种请核对后保存。</view>
+ <view wx:if="{{blocked &amp;&amp; entity === 'finance'}}" class="hint">账务记录不直接覆盖修改，请到收支页面作废纠错后重记。</view>
+ <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
+ <block wx:for="{{fields}}" wx:key="key"><view wx:if="{{!item.hidden}}" class="field">
+ <view class="field-label">{{item.label}} {{item.required ? ' *' : ''}}</view>
+ <picker wx:if="{{item.type === 'select'}}" mode="selector" range="{{item.labels}}" value="{{item.index}}" disabled="{{item.disabled || blocked}}" data-key="{{item.key}}" bindchange="choose"><view class="picker">{{item.display}}</view></picker>
+ <picker wx:elif="{{item.type === 'date'}}" mode="date" value="{{item.value}}" disabled="{{item.disabled || blocked}}" data-key="{{item.key}}" bindchange="date"><view class="picker">{{item.value || '选择日期（可后补项允许留空）'}}</view></picker>
+ <textarea wx:elif="{{item.type === 'textarea'}}" maxlength="2000" value="{{item.value}}" disabled="{{item.disabled || blocked}}" data-key="{{item.key}}" bindinput="input" />
+ <input wx:else class="input" type="{{item.type === 'money' ? 'digit' : 'text'}}" value="{{item.value}}" disabled="{{item.disabled || blocked}}" data-key="{{item.key}}" bindinput="input" maxlength="1000" />
+ </view></block>
+ <button wx:if="{{!blocked}}" bindtap="submit" loading="{{saving}}" disabled="{{saving}}">保存记录</button>
+</view>

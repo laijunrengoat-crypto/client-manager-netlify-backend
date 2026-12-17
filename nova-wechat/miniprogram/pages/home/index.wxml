@@ -1,0 +1,18 @@
+<view class="page">
+ <view class="row"><view class="title">NOVA 经营台</view><button class="small secondary" bindtap="settings">设置与备份</button></view>
+ <view class="subtitle">先看清今天的钱和交付</view>
+ <view class="banner {{mode === 'cloud' ? 'cloud' : ''}}">{{mode === 'cloud' ? '云端工作区 · 权限由后台校验' : '本机试用 · 只存当前设备，不与团队同步'}}</view>
+ <view wx:if="{{error}}" class="error">{{error}}<button class="small outline space" bindtap="load">重新加载</button></view>
+ <view wx:if="{{busy}}" class="hint">正在读取记录…</view>
+ <block wx:if="{{role === 'owner'}}">
+ <picker mode="selector" range="{{['人民币','马币']}}" bindchange="currency"><view class="select">当前币种：{{currencyLabel}} · 点击切换</view></picker>
+ <view class="metrics"><view wx:for="{{metrics}}" wx:key="label" class="metric"><view class="label">{{item.label}}</view><view class="amount">{{item.value}}</view></view></view>
+ <view class="footnote">只汇总已录记录；到账、合同额与利润分别核算。人民币与马币分开显示。</view>
+ <view class="actions"><button bindtap="addClient">新增客户</button><button class="secondary" bindtap="addFinance">记一笔收支</button></view>
+ </block>
+ <view class="section">待交付任务</view>
+ <view wx:if="{{!tasks.length &amp;&amp; !busy &amp;&amp; !error}}" class="empty">目前没有待交付任务</view>
+ <view wx:for="{{tasks}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="openTask"><view class="row"><view class="name">{{item.title}}</view><text class="badge">{{item.statusLabel}}</text></view><view class="muted">{{item.clientName}} · {{item.personName}}</view><view class="{{item.overdue ? 'danger' : 'muted'}}">{{item.dueDate || '尚未设截止日期'}} {{item.overdue ? '已逾期' : ''}}</view></view>
+ <view wx:if="{{followups.length}}" class="section">该跟进的客户</view>
+ <view wx:for="{{followups}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="openClient"><view class="name">{{item.name}}</view><view class="muted">跟进日期 {{item.followUp}}</view></view>
+</view>

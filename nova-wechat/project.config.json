@@ -1,0 +1,15 @@
+{
+  "appid": "touristappid",
+  "projectname": "NOVA经营台",
+  "description": "客户、收支、任务、人员",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "minified": true,
+    "postcss": true
+  },
+  "libVersion": "3.6.0"
+}

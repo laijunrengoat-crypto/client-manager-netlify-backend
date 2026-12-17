@@ -1,0 +1,14 @@
+<view class="page">
+ <view class="row"><view class="title">客户与项目</view><button wx:if="{{role === 'owner'}}" class="small" bindtap="add">新增</button></view>
+ <view class="subtitle">试拍、合作和合同分别记录</view>
+ <view wx:if="{{error}}" class="error">{{error}}</view>
+ <view class="tabs"><button class="{{tab === 'clients' ? 'small' : 'small secondary'}}" data-tab="clients" bindtap="tab">客户</button><button wx:if="{{role === 'owner'}}" class="{{tab === 'projects' ? 'small' : 'small secondary'}}" data-tab="projects" bindtap="tab">服务项目</button></view>
+ <input class="input" placeholder="搜索名称或市场" bindinput="search" value="{{query}}" />
+ <view wx:if="{{!shown.length &amp;&amp; !error}}" class="empty space">还没有记录，先从客户名字开始</view>
+ <view wx:for="{{shown}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="edit">
+  <view class="row"><view class="name">{{item.name}}</view><text class="badge">{{item.statusLabel}}</text></view>
+  <block wx:if="{{tab === 'clients'}}"><view class="muted">{{item.market || '市场待补充'}} {{item.contact}}</view><view wx:if="{{item.followUp}}" class="muted">下次跟进 {{item.followUp}}</view></block>
+  <block wx:else><view class="muted">{{item.clientName}}</view><view>合同额 {{item.currency}} {{item.amountText}}</view><view class="muted">合同额不计入实际到账</view></block>
+  <view wx:if="{{item.notes}}" class="muted">{{item.notes}}</view>
+ </view>
+</view>
